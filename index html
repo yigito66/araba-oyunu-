@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Araba Oyunu</title>
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:#222;
+}
+#game{
+  width:300px;
+  height:600px;
+  background:#555;
+  margin:auto;
+  position:relative;
+  overflow:hidden;
+}
+#player{
+  width:50px;
+  height:100px;
+  background:red;
+  position:absolute;
+  bottom:20px;
+  left:125px;
+}
+.enemy{
+  width:50px;
+  height:100px;
+  background:blue;
+  position:absolute;
+}
+#score{
+  color:white;
+  text-align:center;
+  font-size:24px;
+  padding:10px;
+}
+</style>
+</head>
+<body>
+
+<div id="score">Skor: 0</div>
+
+<div id="game">
+  <div id="player"></div>
+</div>
+
+<script>
+const player = document.getElementById("player");
+const game = document.getElementById("game");
+const scoreEl = document.getElementById("score");
+
+let x = 125;
+let score = 0;
+
+document.addEventListener("keydown",(e)=>{
+  if(e.key==="ArrowLeft" && x>0) x-=25;
+  if(e.key==="ArrowRight" && x<250) x+=25;
+  player.style.left=x+"px";
+});
+
+function createEnemy(){
+  const enemy=document.createElement("div");
+  enemy.classList.add("enemy");
+  enemy.style.left=Math.floor(Math.random()*6)*50+"px";
+  enemy.style.top="-100px";
+  game.appendChild(enemy);
+
+  let y=-100;
+
+  const move=setInterval(()=>{
+    y+=5;
+    enemy.style.top=y+"px";
+
+    const p=player.getBoundingClientRect();
+    const e=enemy.getBoundingClientRect();
+
+    if(
+      p.left<e.right &&
+      p.right>e.left &&
+      p.top<e.bottom &&
+      p.bottom>e.top
+    ){
+      alert("Oyun Bitti! Skor: "+score);
+      location.reload();
+    }
+
+    if(y>600){
+      score++;
+      scoreEl.innerText="Skor: "+score;
+      enemy.remove();
+      clearInterval(move);
+    }
+  },20);
+}
+
+setInterval(createEnemy,1000);
+</script>
+
+</body>
+</html>
